@@ -2,6 +2,7 @@
 #
 # Issuer creates an Asset owned by Alice.
 # Alice prepares (non-committing) a Transfer to Bob, then submits it.
+# --exit-code fails the test if the committed transaction ever differs.
 #
 # RUN: CREATE_ID=$(%dpm submit --submitter %ledger %auth --act-as %issuer \
 # RUN:   --read-as %alice \
@@ -20,7 +21,7 @@
 # RUN:      --contract-id "$ASSET_CID" --arg newOwner=%bob) \
 # RUN:   && %dpm compare --prepared %t.json --update "$TRANSFER_ID" \
 # RUN:      --submitter %ledger %auth --read-as %alice --dar %dar \
-# RUN:      --full --color never | FileCheck %s
+# RUN:      --full --exit-code --color never | FileCheck %s
 
 # CHECK: DPM trace comparison
 # CHECK: kind: prepared-vs-update

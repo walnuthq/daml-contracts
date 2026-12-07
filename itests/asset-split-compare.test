@@ -3,7 +3,8 @@
 # Issuer creates two Asset contracts owned by Alice (tokenId T-A and T-B,
 # each with balance=100).  Alice exercises Split on each with a different
 # splitQuantity (50 vs 70) and dpm trace compare diffs the two resulting
-# transaction trees.
+# transaction trees. With --exit-code the difference must exit 1, not 0 and
+# not the error code 2.
 #
 # RUN: CREATE_A=$(%dpm submit --submitter %ledger %auth --act-as %issuer \
 # RUN:   --read-as %alice \
@@ -23,9 +24,10 @@
 # RUN:   && SPLIT_B=$(%dpm submit --submitter %ledger %auth --act-as %alice \
 # RUN:      --template '#asset:Asset:Asset' --choice Split \
 # RUN:      --contract-id "$CID_B" --arg splitQuantity=70) \
-# RUN:   && %dpm compare "$SPLIT_A" "$SPLIT_B" \
+# RUN:   && { %dpm compare "$SPLIT_A" "$SPLIT_B" \
 # RUN:      --submitter %ledger %auth --read-as %alice --dar %dar \
-# RUN:      --full --color never | FileCheck %s
+# RUN:      --full --exit-code --color never > %t.out; test $? -eq 1; } \
+# RUN:   && FileCheck %s --input-file %t.out
 
 # CHECK: DPM trace comparison
 # CHECK: kind: update-vs-update
